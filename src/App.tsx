@@ -96,6 +96,18 @@ function App() {
     setBusy(false)
   }
 
+  const resendConfirmation = async () => {
+    if (!email.trim()) { setNotice('Primero escribí tu correo electrónico.'); return }
+    setBusy(true); setNotice('')
+    const { error } = await supabase.auth.resend({
+      type: 'signup',
+      email: email.trim(),
+      options: { emailRedirectTo: 'https://comunidad-organizada-eemc0wog7-sebas-carrizo.vercel.app' }
+    })
+    setNotice(error ? 'No pudimos reenviar el correo. Esperá un minuto y revisá que la dirección esté bien escrita.' : 'Solicitamos un nuevo correo de confirmación. Revisá Recibidos, Spam y Promociones.')
+    setBusy(false)
+  }
+
   const submitComment = async (postId: string) => {
     if (!profile) return openAuth('login')
     const content = (comments[postId] || '').trim()
@@ -142,7 +154,7 @@ function App() {
     </main>
     <footer><div className="footer-brand"><img src={logo}/><div><b>Centro Cultural<br/>Comunidad Organizada</b><small>Cultura · Territorio · Participación</small></div></div><div className="footer-bottom"><span>© {new Date().getFullYear()} Comunidad Organizada</span><span>Un espacio para encontrarnos y construir.</span><span className="visit-counter">◉ Portal comunitario</span></div></footer>
 
-    {authMode && <div className="modal-backdrop" onClick={() => setAuthMode(null)}><form className="auth-modal" onSubmit={submitAuth} onClick={e => e.stopPropagation()}><button type="button" className="modal-close" onClick={() => setAuthMode(null)}>×</button><img src={logo}/><span className="eyebrow">CENTRO CULTURAL</span><h2>{authMode === 'register' ? 'Sumate a la comunidad' : 'Qué bueno verte'}</h2><p>{authMode === 'register' ? 'Creá tu cuenta para participar y compartir tus ideas.' : 'Ingresá a tu espacio de participación.'}</p>{authMode === 'register' && <><label>Nombre y apellido<input required value={name} onChange={e => setName(e.target.value)} placeholder="Tu nombre"/></label><label>Nombre de usuario<input required minLength={3} value={username} onChange={e => setUsername(e.target.value)} placeholder="Cómo te van a encontrar"/></label></>}<label>Correo electrónico<input required type="email" value={email} onChange={e => setEmail(e.target.value)} placeholder="tu@email.com"/></label><label>Contraseña<input required minLength={8} type="password" value={password} onChange={e => setPassword(e.target.value)} placeholder="Mínimo 8 caracteres"/></label><button disabled={busy} className="primary-btn full">{busy ? 'Un momento…' : authMode === 'register' ? 'Crear mi cuenta' : 'Ingresar'}</button>{notice && <p className="notice">{notice}</p>}<p className="switch-auth">{authMode === 'register' ? '¿Ya tenés cuenta?' : '¿Todavía no tenés cuenta?'} <button type="button" onClick={() => {setNotice('');setAuthMode(authMode === 'register' ? 'login' : 'register')}}>{authMode === 'register' ? 'Ingresá' : 'Registrate'}</button></p></form></div>}
+    {authMode && <div className="modal-backdrop" onClick={() => setAuthMode(null)}><form className="auth-modal" onSubmit={submitAuth} onClick={e => e.stopPropagation()}><button type="button" className="modal-close" onClick={() => setAuthMode(null)}>×</button><img src={logo}/><span className="eyebrow">CENTRO CULTURAL</span><h2>{authMode === 'register' ? 'Sumate a la comunidad' : 'Qué bueno verte'}</h2><p>{authMode === 'register' ? 'Creá tu cuenta para participar y compartir tus ideas.' : 'Ingresá a tu espacio de participación.'}</p>{authMode === 'register' && <><label>Nombre y apellido<input required value={name} onChange={e => setName(e.target.value)} placeholder="Tu nombre"/></label><label>Nombre de usuario<input required minLength={3} value={username} onChange={e => setUsername(e.target.value)} placeholder="Cómo te van a encontrar"/></label></>}<label>Correo electrónico<input required type="email" value={email} onChange={e => setEmail(e.target.value)} placeholder="tu@email.com"/></label><label>Contraseña<input required minLength={8} type="password" value={password} onChange={e => setPassword(e.target.value)} placeholder="Mínimo 8 caracteres"/></label><button disabled={busy} className="primary-btn full">{busy ? 'Un momento…' : authMode === 'register' ? 'Crear mi cuenta' : 'Ingresar'}</button>{notice && <p className="notice">{notice}</p>}{authMode === 'login' && <button type="button" className="link-btn" disabled={busy} onClick={resendConfirmation}>Reenviar correo de confirmación</button>}<p className="switch-auth">{authMode === 'register' ? '¿Ya tenés cuenta?' : '¿Todavía no tenés cuenta?'} <button type="button" onClick={() => {setNotice('');setAuthMode(authMode === 'register' ? 'login' : 'register')}}>{authMode === 'register' ? 'Ingresá' : 'Registrate'}</button></p></form></div>}
     {notice && !authMode && <div className="toast" onClick={() => setNotice('')}>{notice} <b>×</b></div>}
     <nav className="mobile-nav"><button onClick={() => setPage('inicio')}>⌂<small>Inicio</small></button><button onClick={() => setPage('comunidad')}>♡<small>Comunidad</small></button><button onClick={() => setPage('actividades')}>▦<small>Agenda</small></button><button onClick={() => setPage('propuestas')}>✳<small>Propuestas</small></button>{profile ? <button onClick={() => setPage(isAdmin ? 'admin' : 'perfil')}>◎<small>Mi espacio</small></button> : <button onClick={() => openAuth('login')}>↗<small>Ingresar</small></button>}</nav>
   </div>
