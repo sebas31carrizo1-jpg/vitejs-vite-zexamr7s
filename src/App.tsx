@@ -170,6 +170,11 @@ function App() {
             </div>
           </article>
         </section>
+        <section className="instagram-feature">
+          <div className="instagram-heading"><div><span className="eyebrow">SEGUINOS Y COMPARTÍ</span><h2>Comunidad Organizada en Instagram</h2><p>Conocé nuestras actividades, operativos y todo lo que hacemos en el barrio.</p></div><a className="primary-btn" href="https://www.instagram.com/c_organizada_/" target="_blank" rel="noreferrer">Ver Instagram ↗</a></div>
+          <div className="instagram-embed-wrap"><iframe title="Instagram de Comunidad Organizada" src="https://www.instagram.com/c_organizada_/embed" loading="lazy" allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share" /></div>
+          <div className="instagram-fallback"><span>@c_organizada_</span><a href="https://www.instagram.com/c_organizada_/" target="_blank" rel="noreferrer">Abrir perfil y ver todas las publicaciones ↗</a></div>
+        </section>
         <section className="quick-links home-quick-links">
           <button onClick={() => setPage('informe')}><span>⚑</span><b>Informar un problema en el barrio</b><small>Contanos qué está pasando</small></button>
           <button onClick={() => setPage('comunidad')}><span>⌂</span><b>Nuestro Barrio</b><small>Información y novedades</small></button>
