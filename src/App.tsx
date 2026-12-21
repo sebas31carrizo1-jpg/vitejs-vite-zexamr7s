@@ -14,9 +14,14 @@ const demoPosts = [
 
 function App() {
   const [profile, setProfile] = useState<Profile | null>(null)
+  const [internalAccess, setInternalAccess] = useState<any>(null)
+  const [inviteEmail, setInviteEmail] = useState('')
+  const [inviteRole, setInviteRole] = useState('operador')
+  const [invitePerms, setInvitePerms] = useState<Record<string, boolean>>({ publicaciones: false, actividades: false, propuestas: false, usuarios: false, metricas: false })
+  const [invites, setInvites] = useState<any[]>([])
   const [posts, setPosts] = useState<Post[]>([])
   const [events, setEvents] = useState<EventItem[]>([])
-  const [page, setPage] = useState<'inicio' | 'comunidad' | 'propuestas' | 'actividades' | 'perfil' | 'admin'>('inicio')
+  const [page, setPage] = useState<'inicio' | 'comunidad' | 'propuestas' | 'actividades' | 'perfil' | 'admin' | 'gestion'>('inicio')
   const [authMode, setAuthMode] = useState<'login' | 'register' | null>(null)
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -31,8 +36,13 @@ function App() {
   const [pendingProposals, setPendingProposals] = useState<any[]>([])
   const [metrics, setMetrics] = useState({ visits: 0, unique: 0, today: 0, users: 0, comments: 0, proposals: 0 })
 
-  const isAdmin = profile?.role === 'admin' || profile?.role === 'moderador'
+  const isAdmin = profile?.role === 'admin'
+  const isInternal = !!internalAccess?.active
+  const canManage = isAdmin
 
+  const loadInternal = async (uid: string) => { const { data } = await supabase.from('internal_memberships').select('*').eq('user_id',uid).maybeSingle(); setInternalAccess(data) }
+  const loadInvites = async () => { const { data } = await supabase.from('internal_invites').select('*').order('created_at',{ascending:false}); setInvites(data || []) }
+  const addInvite = async (e: React.FormEvent) => { e.preventDefault(); const { error } = await supabase.from('internal_invites').insert({ email: inviteEmail.trim().toLowerCase(), role: inviteRole, permissions: invitePerms, created_by: profile?.id }); setNotice(error ? error.message : 'Cuenta interna autorizada. La persona debe registrarse con ese correo para activar el acceso.'); if (!error) { setInviteEmail(''); loadInvites() } }
   const loadPublic = async () => {
     const [{ data: p }, { data: e }] = await Promise.all([
       supabase.from('posts').select('id,title,body,category,image_url,created_at').eq('status','published').order('created_at',{ascending:false}),
@@ -69,18 +79,20 @@ function App() {
       if (data.session?.user) {
         const { data: p } = await supabase.from('profiles').select('id,display_name,username,role').eq('id',data.session.user.id).maybeSingle()
         setProfile(p as Profile | null)
+        await loadInternal(data.session.user.id)
       }
     })
     const { data: listener } = supabase.auth.onAuthStateChange(async (_event, session) => {
       if (session?.user) {
         const { data: p } = await supabase.from('profiles').select('id,display_name,username,role').eq('id',session.user.id).maybeSingle()
         setProfile(p as Profile | null)
-      } else setProfile(null)
+        await loadInternal(session.user.id)
+      } else { setProfile(null); setInternalAccess(null) }
     })
     return () => listener.subscription.unsubscribe()
   }, [])
 
-  useEffect(() => { if (isAdmin) loadAdmin() }, [profile?.role])
+  useEffect(() => { if (isAdmin) { loadAdmin(); loadInvites() } }, [profile?.role])
 
   const openAuth = (mode: 'login' | 'register') => { setNotice(''); setAuthMode(mode) }
   const submitAuth = async (e: React.FormEvent) => {
@@ -139,7 +151,7 @@ function App() {
       <nav className="desktop-nav">
         <button onClick={() => setPage('inicio')}>Inicio</button><button onClick={() => setPage('comunidad')}>Comunidad</button><button onClick={() => setPage('actividades')}>Actividades</button><button onClick={() => setPage('propuestas')}>Propuestas</button>
       </nav>
-      <div className="top-actions">{profile ? <><button className="avatar" onClick={() => setPage('perfil')}>{initials}</button>{isAdmin && <button className="admin-shortcut" onClick={() => setPage('admin')}>Administración</button>}<button className="outline-btn" onClick={async () => { await supabase.auth.signOut(); setPage('inicio') }}>Salir</button></> : <><button className="text-btn" onClick={() => openAuth('login')}>Ingresar</button><button className="primary-btn small" onClick={() => openAuth('register')}>Sumarme</button></>}</div>
+      <div className="top-actions">{profile ? <><button className="avatar" onClick={() => setPage('perfil')}>{initials}</button>{isAdmin && <button className="admin-shortcut" onClick={() => setPage('admin')}>Administración</button>}{isInternal && <button className="admin-shortcut" onClick={() => setPage('gestion')}>Gestión interna</button>}<button className="outline-btn" onClick={async () => { await supabase.auth.signOut(); setPage('inicio') }}>Salir</button></> : <><button className="text-btn" onClick={() => openAuth('login')}>Ingresar</button><button className="primary-btn small" onClick={() => openAuth('register')}>Sumarme</button></>}</div>
     </header>
 
     <main>
@@ -150,7 +162,8 @@ function App() {
       {page === 'actividades' && <section className="section-block page-block"><span className="eyebrow">AGENDA COMUNITARIA</span><h1 className="page-title">Actividades</h1><p className="page-lead">Encuentros, talleres y propuestas para compartir.</p><div className="event-list">{events.length ? events.map(e => <article className="event-card" key={e.id}><div className="event-date">✳</div><div><h3>{e.title}</h3><p>{e.description}</p><small>⌖ {e.location} {e.starts_at ? ' · '+new Date(e.starts_at).toLocaleString('es-AR') : ''}</small></div></article>) : <div className="empty-state">Estamos preparando la agenda de actividades. Volvé pronto.</div>}</div></section>}
       {page === 'propuestas' && <section className="section-block page-block"><span className="eyebrow">TU VOZ CUENTA</span><h1 className="page-title">Propuestas para el barrio</h1><p className="page-lead">Las mejores ideas nacen cuando las pensamos entre todos.</p><form className="form-card" onSubmit={submitProposal}><h3>Compartí tu propuesta</h3><label>Título<input required value={proposalTitle} onChange={e => setProposalTitle(e.target.value)} placeholder="¿Qué te gustaría impulsar?"/></label><label>Contanos un poco más<textarea required rows={5} value={proposalBody} onChange={e => setProposalBody(e.target.value)} placeholder="Describí tu idea…"/></label><button className="primary-btn">Enviar propuesta ↗</button>{notice && <p className="notice">{notice}</p>}</form></section>}
       {page === 'perfil' && <section className="section-block page-block"><span className="eyebrow">TU ESPACIO</span><h1 className="page-title">Hola, {profile?.display_name || 'vecino/a'}</h1><p className="page-lead">Gracias por ser parte de Comunidad Organizada.</p><div className="profile-card"><div className="profile-avatar">{initials}</div><div><h3>{profile?.display_name}</h3><p>@{profile?.username || 'comunidad'}</p><small>Miembro desde {profile ? 'tu registro' : ''}</small></div></div><button className="primary-btn" onClick={() => setPage('propuestas')}>Presentar una propuesta ↗</button></section>}
-      {page === 'admin' && isAdmin && <section className="section-block page-block"><span className="eyebrow">CENTRO DE CONTROL</span><h1 className="page-title">Panel administrativo</h1><p className="page-lead">Actividad y participación de la comunidad.</p><div className="metric-grid"><div className="metric"><small>Visitas totales</small><strong>{metrics.visits.toLocaleString('es-AR')}</strong></div><div className="metric"><small>Visitantes únicos estimados</small><strong>{metrics.unique.toLocaleString('es-AR')}</strong></div><div className="metric"><small>Visitas hoy</small><strong>{metrics.today.toLocaleString('es-AR')}</strong></div><div className="metric"><small>Usuarios registrados</small><strong>{metrics.users.toLocaleString('es-AR')}</strong></div><div className="metric warning"><small>Comentarios pendientes</small><strong>{metrics.comments}</strong></div><div className="metric warning"><small>Propuestas pendientes</small><strong>{metrics.proposals}</strong></div></div><div className="moderation-grid"><div className="moderation-card"><h3>Comentarios por moderar</h3>{pendingComments.length ? pendingComments.map(c => <div className="moderation-item" key={c.id}><b>{c.profiles?.display_name || 'Vecino/a'}</b><p>{c.content}</p><small>{c.posts?.title}</small><div><button onClick={() => moderate('comments',c.id,'approved')}>Aprobar</button><button className="reject" onClick={() => moderate('comments',c.id,'rejected')}>Rechazar</button></div></div>) : <p className="muted">No hay comentarios pendientes.</p>}</div><div className="moderation-card"><h3>Propuestas por revisar</h3>{pendingProposals.length ? pendingProposals.map(p => <div className="moderation-item" key={p.id}><b>{p.title}</b><p>{p.description}</p><small>{p.profiles?.display_name || 'Vecino/a'}</small><div><button onClick={() => moderate('proposals',p.id,'approved')}>Aprobar</button><button className="reject" onClick={() => moderate('proposals',p.id,'rejected')}>Rechazar</button></div></div>) : <p className="muted">No hay propuestas pendientes.</p>}</div></div></section>}
+      {page === 'gestion' && isInternal && <section className="section-block page-block"><span className="eyebrow">ESPACIO DE TRABAJO</span><h1 className="page-title">Panel de gestión</h1><p className="page-lead">Acceso interno diferenciado del portal público y de la administración general.</p><div className="profile-card"><div className="profile-avatar">◎</div><div><h3>{profile?.display_name}</h3><p>Rol: {internalAccess?.role}</p><small>Acceso interno habilitado</small></div></div><div className="metric-grid">{Object.entries(internalAccess?.permissions || {}).filter(([,v]) => v).map(([k]) => <div className="metric" key={k}><small>Permiso habilitado</small><strong className="permission-name">{k}</strong></div>)}</div></section>}
+      {page === 'admin' && isAdmin && <section className="section-block page-block"><span className="eyebrow">CENTRO DE CONTROL</span><h1 className="page-title">Panel administrativo</h1><p className="page-lead">Actividad y participación de la comunidad.</p><div className="metric-grid"><div className="metric"><small>Visitas totales</small><strong>{metrics.visits.toLocaleString('es-AR')}</strong></div><div className="metric"><small>Visitantes únicos estimados</small><strong>{metrics.unique.toLocaleString('es-AR')}</strong></div><div className="metric"><small>Visitas hoy</small><strong>{metrics.today.toLocaleString('es-AR')}</strong></div><div className="metric"><small>Usuarios registrados</small><strong>{metrics.users.toLocaleString('es-AR')}</strong></div><div className="metric warning"><small>Comentarios pendientes</small><strong>{metrics.comments}</strong></div><div className="metric warning"><small>Propuestas pendientes</small><strong>{metrics.proposals}</strong></div></div><div className="internal-admin"><div className="moderation-card"><h3>Crear cuentas internas</h3><p className="muted">Autorizá un correo y asignale un rol. La persona debe registrarse con ese mismo correo para activar el acceso.</p><form className="internal-invite-form" onSubmit={addInvite}><label>Correo electrónico<input required type="email" value={inviteEmail} onChange={e => setInviteEmail(e.target.value)} placeholder="persona@correo.com"/></label><label>Rol interno<select value={inviteRole} onChange={e => setInviteRole(e.target.value)}><option value="coordinacion">Coordinación</option><option value="territorial">Responsable territorial</option><option value="actividades">Responsable de actividades</option><option value="operador">Operador</option><option value="consulta">Consulta</option></select></label><div className="permission-list"><b>Permisos</b>{Object.entries({publicaciones:'Gestionar publicaciones',actividades:'Gestionar actividades',propuestas:'Revisar propuestas',usuarios:'Gestionar usuarios',metricas:'Ver métricas'}).map(([k,v]) => <label className="permission-check" key={k}><input type="checkbox" checked={!!invitePerms[k]} onChange={e => setInvitePerms(p => ({...p,[k]:e.target.checked}))}/>{v}</label>)}</div><button className="primary-btn">Autorizar cuenta interna</button></form><h3 className="invite-heading">Cuentas autorizadas</h3>{invites.map(i => <div className="invite-row" key={i.id}><div><b>{i.email}</b><small>{i.role} · {i.status}</small></div>{i.status === 'pending' && <button className="reject" onClick={async () => { await supabase.from('internal_invites').update({status:'revoked'}).eq('id',i.id); loadInvites() }}>Revocar</button>}</div>)}</div></div><div className="moderation-grid"><div className="moderation-card"><h3>Comentarios por moderar</h3>{pendingComments.length ? pendingComments.map(c => <div className="moderation-item" key={c.id}><b>{c.profiles?.display_name || 'Vecino/a'}</b><p>{c.content}</p><small>{c.posts?.title}</small><div><button onClick={() => moderate('comments',c.id,'approved')}>Aprobar</button><button className="reject" onClick={() => moderate('comments',c.id,'rejected')}>Rechazar</button></div></div>) : <p className="muted">No hay comentarios pendientes.</p>}</div><div className="moderation-card"><h3>Propuestas por revisar</h3>{pendingProposals.length ? pendingProposals.map(p => <div className="moderation-item" key={p.id}><b>{p.title}</b><p>{p.description}</p><small>{p.profiles?.display_name || 'Vecino/a'}</small><div><button onClick={() => moderate('proposals',p.id,'approved')}>Aprobar</button><button className="reject" onClick={() => moderate('proposals',p.id,'rejected')}>Rechazar</button></div></div>) : <p className="muted">No hay propuestas pendientes.</p>}</div></div></section>}
     </main>
     <footer><div className="footer-brand"><img src={logo}/><div><b>Centro Cultural<br/>Comunidad Organizada</b><small>Cultura · Territorio · Participación</small></div></div><div className="footer-bottom"><span>© {new Date().getFullYear()} Comunidad Organizada</span><span>Un espacio para encontrarnos y construir.</span><span className="visit-counter">◉ Portal comunitario</span></div></footer>
 
