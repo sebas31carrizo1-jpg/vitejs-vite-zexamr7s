@@ -234,9 +234,8 @@ function App() {
           <aside className="home-sidebar">
             <div className="operative-stats">
               <span className="eyebrow">PRESENCIA EN EL BARRIO</span>
-              <div className="operative-stat"><strong>{operationStats.operations.toLocaleString('es-AR')}</strong><span>Operativos realizados</span></div>
-              <div className="operative-stat"><strong>{operationStats.attendances.toLocaleString('es-AR')}</strong><span>Asistencias registradas</span></div>
-              <div className="operative-stat"><strong>{operationStats.unique_people.toLocaleString('es-AR')}</strong><span>Personas únicas</span></div>
+              <div className="operative-stat"><strong>{operationStats.operations.toLocaleString('es-AR')}</strong><span>Operativos realizados en nuestro barrio</span></div>
+              <div className="operative-stat"><strong>{operationStats.unique_people.toLocaleString('es-AR')}</strong><span>Vecinos participaron del operativo</span></div>
             </div>
             <button className="collaborate-btn" onClick={() => openAuth('register')}>＋ <span>Quiero colaborar</span></button>
           </aside>
