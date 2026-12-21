@@ -17,7 +17,7 @@ function TerritoryOperationsPanel() {
   const people=[...unique.values()]
   const genders=[{key:'female',label:'Mujeres',color:'#0b9fc4'},{key:'male',label:'Hombres',color:'#5279bd'},{key:'non_binary',label:'No binario',color:'#28a47c'},{key:'not_specified',label:'No informado',color:'#a3afb8'}]
   const total=people.length
-  const normalizeGender=(value:any)=>{const g=String(value??'').trim().toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').replace(/[^a-z0-9]/g,'');if(['f','fem','femenino','femenina','mujer','mujeres','female','woman'].includes(g)||g.includes('mujer')||g.includes('femenin'))return 'female';if(['m','masc','masculino','masculina','varon','hombre','hombres','male','man'].includes(g)||g.includes('hombre')||g.includes('masculin'))return 'male';if(['nobinario','nonbinary','nb','trans','transgenero','transexual','travesti','identidadtrans'].includes(g)||g.includes('nobin')||g.includes('trans')||g.includes('travesti'))return 'non_binary';return 'not_specified'};const counts=genders.map(g=>({...g,count:people.filter((r:any)=>normalizeGender(r.gender)===g.key).length}))
+  const normalizeGender=(value:any)=>{const g=String(value??'').trim().toLowerCase().normalize('NFD').replace(/\\p{Diacritic}/gu,'').replace(/[^a-z0-9]/g,'');if(['f','fem','femenino','femenina','mujer','mujeres','female','woman'].includes(g)||g.includes('mujer')||g.includes('femenin'))return 'female';if(['m','masc','masculino','masculina','varon','hombre','hombres','male','man'].includes(g)||g.includes('hombre')||g.includes('masculin'))return 'male';if(['nobinario','nonbinary','nb','trans','transgenero','transexual','travesti','identidadtrans'].includes(g)||g.includes('nobin')||g.includes('trans')||g.includes('travesti'))return 'non_binary';return 'not_specified'};const counts=genders.map(g=>({...g,count:people.filter((r:any)=>normalizeGender(r.gender)===g.key).length}))
   const procedures=Object.entries(rows.reduce((a:any,r:any)=>{const k=r.procedure||'Sin especificar';a[k]=(a[k]||0)+1;return a},{})).sort((a:any,b:any)=>Number(b[1])-Number(a[1]))
   const localities=Object.entries(people.reduce((a:any,r:any)=>{const k=String(r.locality||'No informada').trim()||'No informada';a[k]=(a[k]||0)+1;return a},{})).sort((a:any,b:any)=>Number(b[1])-Number(a[1]))
   const BarList=({items,denominator,colors}:any)=><div className="territory-chart-list">{items.map((item:any,index:number)=>{const pct=denominator?item.count/denominator*100:0;return <div className="territory-chart-item" key={item.label}><div className="territory-chart-label"><span>{item.label}</span><strong>{item.count.toLocaleString('es-AR')} <small>({pct.toFixed(1)}%)</small></strong></div><div className="territory-chart-track"><div className="territory-chart-fill" style={{width:pct+'%',background:item.color||colors?.[index%colors.length]||'#079fc4'}}/></div></div>})}</div>
@@ -94,7 +94,7 @@ function App() {
     setOperationBusy(true); setOperationImportInfo('Leyendo planilla…')
     try {
       let raw:Record<string,any>[]=[]
-      const norm=(v:any)=>String(v??'').trim().toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').replace(/[^a-z0-9]/g,'')
+      const norm=(v:any)=>String(v??'').trim().toLowerCase().normalize('NFD').replace(/\\p{Diacritic}/gu,'').replace(/[^a-z0-9]/g,'')
       if(file.name.toLowerCase().endsWith('.pdf')){
         const pdf=await getDocument({data:new Uint8Array(await file.arrayBuffer())}).promise
         for(let pageNo=1;pageNo<=pdf.numPages;pageNo++){
