@@ -86,7 +86,7 @@ function App() {
   const submitAuth = async (e: React.FormEvent) => {
     e.preventDefault(); setBusy(true); setNotice('')
     if (authMode === 'register') {
-      const { error } = await supabase.auth.signUp({ email: email.trim(), password, options: { data: { display_name: name.trim(), username: username.trim() } } })
+      const { error } = await supabase.auth.signUp({ email: email.trim(), password, options: { data: { display_name: name.trim(), username: username.trim() }, emailRedirectTo: 'https://comunidad-organizada-eemc0wog7-sebas-carrizo.vercel.app' } })
       setNotice(error ? error.message : '¡Listo! Te enviamos un correo para confirmar tu cuenta. Después vas a poder ingresar.')
     } else {
       const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password })
