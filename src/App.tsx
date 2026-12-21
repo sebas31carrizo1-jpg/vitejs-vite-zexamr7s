@@ -21,7 +21,7 @@ function App() {
   const [invites, setInvites] = useState<any[]>([])
   const [posts, setPosts] = useState<Post[]>([])
   const [events, setEvents] = useState<EventItem[]>([])
-  const [page, setPage] = useState<'inicio' | 'comunidad' | 'propuestas' | 'actividades' | 'perfil' | 'admin' | 'gestion'>('inicio')
+  const [page, setPage] = useState<'inicio' | 'comunidad' | 'propuestas' | 'actividades' | 'perfil' | 'admin' | 'gestion' | 'padron'>('inicio')
   const [authMode, setAuthMode] = useState<'login' | 'register' | null>(null)
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -154,10 +154,36 @@ function App() {
     </header>
 
     <main>
-      {page === 'inicio' && <><section className="hero"><div className="hero-copy"><span className="eyebrow">CULTURA · TERRITORIO · PARTICIPACIÓN</span><h1>Una comunidad<br/><em>organizada</em> construye futuro.</h1><p>Un espacio para encontrarnos, compartir ideas y transformar nuestro barrio con cultura, solidaridad y participación.</p><div className="hero-actions"><button className="primary-btn" onClick={() => openAuth('register')}>Quiero participar <span>↗</span></button><button className="light-btn" onClick={() => setPage('actividades')}>Conocer actividades</button></div><div className="hero-note"><span className="live-dot"/> Un espacio abierto a toda la comunidad</div></div><div className="hero-mark"><img src={logo}/><div className="orbit orbit-one"/><div className="orbit orbit-two"/></div></section>
-        <section className="quick-links"><button onClick={() => setPage('actividades')}><span>▦</span><b>Actividades</b><small>Encuentros y talleres</small></button><button onClick={() => setPage('comunidad')}><span>♡</span><b>Comunidad</b><small>Noticias y participación</small></button><button onClick={() => setPage('propuestas')}><span>✳</span><b>Propuestas</b><small>Ideas para el barrio</small></button><button onClick={() => openAuth('register')}><span>＋</span><b>Sumate</b><small>Creá tu cuenta</small></button></section>
-        <section className="section-block"><div className="section-heading"><div><span className="eyebrow">LO QUE NOS UNE</span><h2>Novedades de la comunidad</h2></div><button className="link-btn" onClick={() => setPage('comunidad')}>Ver todas ↗</button></div><div className="post-grid">{posts.length ? posts.map(p => <article className="post-card" key={p.id}><div className="post-art"><span>{p.category}</span><b>CO</b></div><div className="post-content"><h3>{p.title}</h3><p>{p.body}</p><button className="link-btn" onClick={() => setPage('comunidad')}>Leer más ↗</button></div></article>) : demoPosts.map((p,i) => <article className="post-card" key={i}><div className="post-art"><span>{p.category}</span><b>CO</b></div><div className="post-content"><h3>{p.title}</h3><p>{p.body}</p><button className="link-btn" onClick={() => setPage('comunidad')}>Conocer más ↗</button></div></article>)}</div></section></>}
+      {page === 'inicio' && <>
+        <section className="home-layout">
+          <aside className="home-sidebar">
+            <div className="operative-stats">
+              <span className="eyebrow">PRESENCIA EN EL BARRIO</span>
+              <div className="operative-stat"><strong>0</strong><span>Operativos realizados</span></div>
+              <div className="operative-stat"><strong>0</strong><span>Personas que pasaron por los operativos</span></div>
+            </div>
+            <button className="collaborate-btn" onClick={() => openAuth('register')}>＋ <span>Quiero colaborar</span></button>
+          </aside>
+          <article className="featured-news">
+            <div className="featured-news-image"><span>NOTICIA DESTACADA</span><b>COMUNIDAD<br/>ORGANIZADA</b></div>
+            <div className="featured-news-copy">
+              <span className="eyebrow">{posts[0]?.category || 'ACTUALIDAD · TERRITORIO'}</span>
+              <h1>{posts[0]?.title || 'Una comunidad organizada construye futuro'}</h1>
+              <p>{posts[0]?.body || 'Conocé las novedades, los operativos y las iniciativas que estamos impulsando junto a los vecinos del barrio.'}</p>
+              <button className="primary-btn" onClick={() => setPage('comunidad')}>Leer noticia ↗</button>
+            </div>
+          </article>
+        </section>
+        <section className="quick-links home-quick-links">
+          <button onClick={() => setPage('propuestas')}><span>⚑</span><b>Informar un problema en el barrio</b><small>Contanos qué está pasando</small></button>
+          <button onClick={() => setPage('comunidad')}><span>⌂</span><b>Nuestro Barrio</b><small>Información y novedades</small></button>
+          <button onClick={() => setPage('actividades')}><span>▦</span><b>Actividades</b><small>Encuentros y talleres</small></button>
+          <button onClick={() => setPage('padron')}><span>◎</span><b>Padrón Electoral</b><small>Consultá información electoral</small></button>
+        </section>
+        <section className="section-block"><div className="section-heading"><div><span className="eyebrow">LO QUE NOS UNE</span><h2>Más novedades de la comunidad</h2></div><button className="link-btn" onClick={() => setPage('comunidad')}>Ver todas ↗</button></div><div className="post-grid">{posts.slice(1).map(p => <article className="post-card" key={p.id}><div className="post-art"><span>{p.category}</span><b>CO</b></div><div className="post-content"><h3>{p.title}</h3><p>{p.body}</p><button className="link-btn" onClick={() => setPage('comunidad')}>Leer más ↗</button></div></article>)}</div></section>
+      </>}
       {page === 'comunidad' && <section className="section-block page-block"><span className="eyebrow">EL ESPACIO DE TODOS</span><h1 className="page-title">Comunidad</h1><p className="page-lead">Noticias, ideas y conversaciones para construir en conjunto.</p><div className="post-grid">{posts.length ? posts.map(p => <article className="post-card" key={p.id}><div className="post-art"><span>{p.category}</span><b>CO</b></div><div className="post-content"><h3>{p.title}</h3><p>{p.body}</p><div className="comment-box"><input placeholder={profile ? 'Escribí un comentario…' : 'Ingresá para comentar'} value={comments[p.id] || ''} onChange={e => setComments(v => ({...v,[p.id]:e.target.value}))}/><button onClick={() => submitComment(p.id)}>Enviar</button></div></div></article>) : <div className="empty-state">Todavía no hay publicaciones. ¡Pronto vas a encontrar novedades!</div>}</div></section>}
+      {page === 'padron' && <section className="section-block page-block"><span className="eyebrow">CONSULTA CIUDADANA</span><h1 className="page-title">Padrón Electoral</h1><p className="page-lead">Accedé a la consulta oficial del padrón electoral.</p><a className="primary-btn" href="https://www.padron.gob.ar/" target="_blank" rel="noreferrer">Consultar padrón oficial ↗</a></section>}
       {page === 'actividades' && <section className="section-block page-block"><span className="eyebrow">AGENDA COMUNITARIA</span><h1 className="page-title">Actividades</h1><p className="page-lead">Encuentros, talleres y propuestas para compartir.</p><div className="event-list">{events.length ? events.map(e => <article className="event-card" key={e.id}><div className="event-date">✳</div><div><h3>{e.title}</h3><p>{e.description}</p><small>⌖ {e.location} {e.starts_at ? ' · '+new Date(e.starts_at).toLocaleString('es-AR') : ''}</small></div></article>) : <div className="empty-state">Estamos preparando la agenda de actividades. Volvé pronto.</div>}</div></section>}
       {page === 'propuestas' && <section className="section-block page-block"><span className="eyebrow">TU VOZ CUENTA</span><h1 className="page-title">Propuestas para el barrio</h1><p className="page-lead">Las mejores ideas nacen cuando las pensamos entre todos.</p><form className="form-card" onSubmit={submitProposal}><h3>Compartí tu propuesta</h3><label>Título<input required value={proposalTitle} onChange={e => setProposalTitle(e.target.value)} placeholder="¿Qué te gustaría impulsar?"/></label><label>Contanos un poco más<textarea required rows={5} value={proposalBody} onChange={e => setProposalBody(e.target.value)} placeholder="Describí tu idea…"/></label><button className="primary-btn">Enviar propuesta ↗</button>{notice && <p className="notice">{notice}</p>}</form></section>}
       {page === 'perfil' && <section className="section-block page-block"><span className="eyebrow">TU ESPACIO</span><h1 className="page-title">Hola, {profile?.display_name || 'vecino/a'}</h1><p className="page-lead">Gracias por ser parte de Comunidad Organizada.</p><div className="profile-card"><div className="profile-avatar">{initials}</div><div><h3>{profile?.display_name}</h3><p>@{profile?.username || 'comunidad'}</p><small>Miembro desde {profile ? 'tu registro' : ''}</small></div></div><button className="primary-btn" onClick={() => setPage('propuestas')}>Presentar una propuesta ↗</button></section>}
