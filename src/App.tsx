@@ -7,11 +7,6 @@ type Post = { id: string; title: string; body: string; category: string; image_u
 type EventItem = { id: string; title: string; description: string; location: string; starts_at: string | null }
 
 const logo = '/community-logo.svg'
-const demoPosts = [
-  { title: 'Una comunidad que se organiza y participa', body: 'Este espacio es para compartir novedades, propuestas y actividades del Centro Cultural. Muy pronto vamos a encontrarnos en nuevas jornadas abiertas a todos los vecinos.', category: 'Comunidad', image_url: null },
-  { title: 'Cultura, encuentro y participación', body: 'La cultura se construye colectivamente. Queremos que cada vecino pueda acercar sus ideas, conocer las actividades y ser parte de los proyectos del barrio.', category: 'Cultura', image_url: null },
-]
-
 function App() {
   const [profile, setProfile] = useState<Profile | null>(null)
   const [internalAccess, setInternalAccess] = useState<any>(null)
