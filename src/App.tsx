@@ -85,18 +85,16 @@ function App() {
         for(let pageNo=1;pageNo<=pdf.numPages;pageNo++){
           const page=await pdf.getPage(pageNo); const content=await page.getTextContent()
           const items=(content.items as any[]).filter(x=>typeof x.str==='string'&&x.str.trim()).map(x=>({text:x.str.trim(),x:x.transform[4],y:x.transform[5]}))
-          const headers=['operativo','circuito','nombrecompleto','dni','direccion','localidad','tramite','tesientesidentificadoconelkirchnerismo','tegusta recibirinformaciondelateneo','telefono']
           const headerY=items.filter(x=>['OPERATIVO','CIRCUITO','NOMBRE COMPLETO','DNI','DIRECCION','LOCALIDAD','TRAMITE','TELEFONO'].some(h=>norm(x.text).includes(norm(h)))).sort((a,b)=>b.y-a.y)[0]?.y
           const headerItems=items.filter(x=>headerY!==undefined&&Math.abs(x.y-headerY)<18)
-          const colNames=[['operativo'],['circuito'],['nombrecompleto'],['dni'],['direccion'],['localidad'],['tramite'],['identificacion'],['ateneo'],['telefono']]
           const headerDefs=[['OPERATIVO'],['CIRCUITO'],['NOMBRE COMPLETO'],['DNI'],['DIRECCION'],['LOCALIDAD'],['TRAMITE'],['KIRCHNERISMO'],['ATENEO'],['TELEFONO']]
-          const centers=headerDefs.map((hs,i)=>{const hit=headerItems.filter(z=>hs.some(h=>norm(z.text).includes(norm(h))));return hit.length?hit.reduce((n,z)=>n+z.x,0)/hit.length:NaN})
+          const centers=headerDefs.map(hs=>{const hit=headerItems.filter(z=>hs.some(h=>norm(z.text).includes(norm(h))));return hit.length?hit.reduce((n,z)=>n+z.x,0)/hit.length:NaN})
           if(centers.some(Number.isNaN)) throw new Error('No pudimos reconocer los encabezados del PDF. Probá con el PDF original exportado desde la planilla.')
           const bounds=centers.map((x,i)=>i===0?-Infinity:(centers[i-1]+x)/2); bounds.push(Infinity)
           const dataItems=items.filter(z=>headerY!==undefined&&z.y<headerY-8)
           const ys=[...new Set(dataItems.map(z=>Math.round(z.y/4)*4))].sort((a,b)=>b-a)
           const lineMap=ys.map(y=>({y,cols:Array.from({length:centers.length},()=>[] as string[])}))
-          for(const z of dataItems){const line=lineMap.reduce((best,l)=>Math.abs(l.y-z.y)<Math.abs(best.y-z.y)?l:best);let col=centers.findIndex((x,i)=>z.x>=bounds[i]&&z.x<bounds[i+1]);if(col>=0)line.cols[col].push(z.text)}
+          for(const z of dataItems){const line=lineMap.reduce((best,l)=>Math.abs(l.y-z.y)<Math.abs(best.y-z.y)?l:best);let col=centers.findIndex((_,i)=>z.x>=bounds[i]&&z.x<bounds[i+1]);if(col>=0)line.cols[col].push(z.text)}
           const records:Record<string,string>[]=[]; let current:any=null
           for(const line of lineMap){const vals=line.cols.map(v=>v.join(' ').trim());if(vals.some(Boolean)){if(vals[2]||vals[3]){if(current)records.push(current);current={operativo:vals[0],circuito:vals[1],nombrecompleto:vals[2],dni:vals[3],direccion:vals[4],localidad:vals[5],tramite:vals[6],identificacion:vals[7],ateneo:vals[8],telefono:vals[9]}}else if(current){for(let j=0;j<vals.length;j++)if(vals[j])current[['operativo','circuito','nombrecompleto','dni','direccion','localidad','tramite','identificacion','ateneo','telefono'][j]]+=' '+vals[j]}}}
           if(current)records.push(current); raw.push(...records)
