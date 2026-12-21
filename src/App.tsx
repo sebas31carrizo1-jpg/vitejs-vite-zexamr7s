@@ -38,7 +38,6 @@ function App() {
 
   const isAdmin = profile?.role === 'admin'
   const isInternal = !!internalAccess?.active
-  const canManage = isAdmin
 
   const loadInternal = async (uid: string) => { const { data } = await supabase.from('internal_memberships').select('*').eq('user_id',uid).maybeSingle(); setInternalAccess(data) }
   const loadInvites = async () => { const { data } = await supabase.from('internal_invites').select('*').order('created_at',{ascending:false}); setInvites(data || []) }
