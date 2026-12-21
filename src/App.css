@@ -48,3 +48,5 @@
 .instagram-fallback{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 4px;color:#607786;font-size:12px;font-weight:800}
 .instagram-fallback a{color:#0797c9;text-decoration:none}
 @media(max-width:650px){.instagram-feature{padding:0 12px;margin-top:28px}.instagram-heading{align-items:flex-start;flex-direction:column}.instagram-heading .primary-btn{width:100%;text-align:center}.instagram-embed-wrap,.instagram-embed-wrap iframe{height:380px}.instagram-fallback{align-items:flex-start;flex-direction:column}}
+
+.login-area-choices{display:grid;gap:12px;margin:12px 0}.login-area-choices button{width:100%;padding:15px}.auth-modal .full{width:100%}.auth-modal{max-height:88vh}
