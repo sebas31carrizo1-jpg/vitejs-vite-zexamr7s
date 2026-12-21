@@ -46,6 +46,7 @@ function App() {
   const [pendingComments, setPendingComments] = useState<any[]>([])
   const [pendingProposals, setPendingProposals] = useState<any[]>([])
   const [metrics, setMetrics] = useState({ visits: 0, unique: 0, today: 0, users: 0, comments: 0, proposals: 0 })
+  const [operationStats, setOperationStats] = useState({ operations: 0, attendances: 0, unique_people: 0 })
 
   const isAdmin = profile?.role === 'admin'
   const isInternal = !!internalAccess?.active || isAdmin
@@ -56,6 +57,8 @@ function App() {
   useEffect(() => { if (gestionModule === 'mercaderia' && isInternal) loadMerchandise() }, [gestionModule, isInternal])
   const saveMerchandise = async (e: React.FormEvent) => { e.preventDefault(); if (!profile) return; setMerchandiseBusy(true); const { error } = await supabase.from('merchandise_entries').insert({ entry_date:merchandiseDate, category:merchandiseCategory.trim(), description:merchandiseDescription.trim(), quantity:Number(merchandiseQuantity), created_by:profile.id }); setNotice(error ? 'No se pudo guardar el ingreso: '+error.message : 'Ingreso de mercadería guardado.'); if (!error) { setMerchandiseCategory(''); setMerchandiseDescription(''); setMerchandiseQuantity('1'); await loadMerchandise() } setMerchandiseBusy(false) }
   const addInvite = async (e: React.FormEvent) => { e.preventDefault(); setBusy(true); setNotice(''); const { data, error } = await supabase.functions.invoke('create-internal-user', { body: { email: inviteEmail.trim().toLowerCase(), password: invitePassword, first_name: inviteFirstName.trim(), last_name: inviteLastName.trim(), role: inviteRole, permissions: invitePerms } }); setNotice(error ? (data?.error || error.message) : (data?.error || 'Usuario interno creado y habilitado. Ya puede ingresar sin confirmar el correo.')); if (!error && data?.ok) { setInviteEmail(''); setInviteFirstName(''); setInviteLastName(''); setInvitePassword(''); setInviteRole('operador'); loadInvites() } setBusy(false) }
+  const loadOperationStats = async () => { const { data, error } = await supabase.rpc('get_public_operational_stats'); if (!error && data) setOperationStats({ operations:Number(data.operations || 0), attendances:Number(data.attendances || 0), unique_people:Number(data.unique_people || 0) }) }
+
   const loadPublic = async () => {
     const [{ data: p }, { data: e }] = await Promise.all([
       supabase.from('posts').select('id,title,body,category,image_url,created_at').eq('status','published').order('created_at',{ascending:false}),
@@ -84,6 +87,7 @@ function App() {
 
   useEffect(() => {
     loadPublic()
+    loadOperationStats()
     const visitorKey = 'co-visitor'
     let visitor = localStorage.getItem(visitorKey)
     if (!visitor) { visitor = crypto.randomUUID(); localStorage.setItem(visitorKey, visitor) }
@@ -173,8 +177,9 @@ function App() {
           <aside className="home-sidebar">
             <div className="operative-stats">
               <span className="eyebrow">PRESENCIA EN EL BARRIO</span>
-              <div className="operative-stat"><strong>0</strong><span>Operativos realizados</span></div>
-              <div className="operative-stat"><strong>0</strong><span>Personas que pasaron por los operativos</span></div>
+              <div className="operative-stat"><strong>{operationStats.operations.toLocaleString('es-AR')}</strong><span>Operativos realizados</span></div>
+              <div className="operative-stat"><strong>{operationStats.attendances.toLocaleString('es-AR')}</strong><span>Asistencias registradas</span></div>
+              <div className="operative-stat"><strong>{operationStats.unique_people.toLocaleString('es-AR')}</strong><span>Personas únicas</span></div>
             </div>
             <button className="collaborate-btn" onClick={() => openAuth('register')}>＋ <span>Quiero colaborar</span></button>
           </aside>
