@@ -297,11 +297,16 @@ function App() {
   return <div className="site-shell">
     <header className="topbar">
       <a className="brand" href="#" onClick={e => { e.preventDefault(); setPage('inicio') }}><img src={logo} /><span><small>Centro Cultural</small><strong>COMUNIDAD<br/>ORGANIZADA</strong></span></a>
-      <nav className="desktop-nav">
-        <button onClick={() => setPage('inicio')}>Inicio</button><button onClick={() => setPage('comunidad')}>Comunidad</button><button onClick={() => setPage('actividades')}>Actividades</button><button onClick={() => setPage('propuestas')}>Propuestas</button>
-      </nav>
+      
       <div className="top-actions">{profile ? <><button className="avatar" onClick={() => setPage('perfil')}>{initials}</button>{isAdmin && <button className="admin-shortcut" onClick={() => setPage('admin')}>Administración</button>}{isInternal && <button className="admin-shortcut" onClick={() => setPage('gestion')}>Gestión interna</button>}<button className="outline-btn" onClick={async () => { await supabase.auth.signOut(); setPage('inicio') }}>Salir</button></> : <><button className="text-btn" onClick={() => openAuth('login')}>Ingresar</button><button className="primary-btn small" onClick={() => openAuth('register')}>Sumarme</button></>}</div>
     </header>
+    <nav className="side-navigation" aria-label="Navegación principal">
+      <span className="side-navigation-label">MENÚ</span>
+      <button onClick={() => setPage('inicio')}>⌂ <span>Inicio</span></button>
+      <button onClick={() => setPage('comunidad')}>♡ <span>Comunidad</span></button>
+      <button onClick={() => setPage('actividades')}>▦ <span>Actividades</span></button>
+      <button onClick={() => setPage('propuestas')}>✳ <span>Propuestas</span></button>
+    </nav>
 
     <main>
       {page === 'inicio' && <>
@@ -314,13 +319,13 @@ function App() {
             </div>
             <button className="collaborate-btn" onClick={() => openAuth('register')}>＋ <span>Quiero colaborar</span></button>
           </aside>
-          <article className="featured-news">
-            <div className="featured-news-image"><span>NOTICIA DESTACADA</span><b>COMUNIDAD<br/>ORGANIZADA</b></div>
+          <article className="featured-news corner-announcement">
+            <div className="featured-news-image corner-photo-panel"><span>MUY PRONTO</span><b>HAY<br/>2027</b></div>
             <div className="featured-news-copy">
-              <span className="eyebrow">{posts[0]?.category || 'ACTUALIDAD · TERRITORIO'}</span>
-              <h1>{posts[0]?.title || 'Una comunidad organizada construye futuro'}</h1>
-              <p>{posts[0]?.body || 'Conocé las novedades, los operativos y las iniciativas que estamos impulsando junto a los vecinos del barrio.'}</p>
-              <button className="primary-btn" onClick={() => setPage('comunidad')}>Leer noticia ↗</button>
+              <span className="eyebrow">CENTRO CULTURAL · COMUNIDAD ORGANIZADA</span>
+              <h1>Una nueva esquina de la militancia en el barrio.</h1>
+              <p>Un nuevo espacio de encuentro, participación y organización para construir comunidad.</p>
+              <span className="corner-slogan">HAY 2027</span>
             </div>
           </article>
         </section>
