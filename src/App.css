@@ -153,3 +153,22 @@ body{overflow-x:hidden}
 .maps-records article b{font-size:13px;color:#25475b}
 .maps-records article span,.maps-records article p,.maps-records>p{font-size:12px;line-height:1.5;color:#748894;margin:0}
 @media(max-width:700px){.maps-cards{grid-template-columns:1fr}.maps-card{min-height:0;padding:18px}.maps-map-wrap{height:360px}.maps-point-form{grid-template-columns:1fr;padding:16px}.maps-point-form label,.maps-point-form .maps-coordinates,.maps-point-form button,.maps-point-form .maps-notice{grid-column:1}.maps-detail-head{align-items:flex-start;padding:18px}.maps-detail-head h3{font-size:21px}}
+
+/* Operativos: listado cronológico y mapa asociado */
+.maps-operation-layout{display:grid;grid-template-columns:minmax(220px,.78fr) minmax(0,1.6fr);gap:16px;align-items:start}
+.maps-operation-list,.maps-operation-map{min-width:0;padding:16px;border:1px solid #dfeaed;border-radius:16px;background:#fff}
+.maps-operation-list h4,.maps-people-list h4{font:800 16px Manrope;color:#24495d;margin:0 0 12px}
+.maps-operation-item{width:100%;display:grid;gap:5px;text-align:left;padding:13px;margin-bottom:9px;border:1px solid #e2edf0;border-radius:12px;background:#f8fbfc;color:#28495c;cursor:pointer}
+.maps-operation-item>span{font-size:11px;font-weight:800;color:#0796bc}
+.maps-operation-item>b{font-size:13px}
+.maps-operation-item>small{font-size:11px;color:#718592}
+.maps-operation-item.is-selected{border:2px solid #079fc4;background:#eaf8fa}
+.maps-selected-title{display:grid;gap:5px;margin-bottom:12px;color:#24495d}
+.maps-selected-title span{font-size:11px;color:#718592}
+.maps-operation-map .maps-map-wrap{height:500px}
+.maps-people-list{margin-top:15px;max-height:300px;overflow:auto}
+.maps-people-list>div{display:grid;gap:3px;padding:10px 0;border-bottom:1px solid #edf2f4}
+.maps-people-list b{font-size:12px;color:#294b5e}
+.maps-people-list span{font-size:11px;color:#718592}
+.maps-coming-soon{padding:22px;border:1px solid #e1ebef;border-radius:16px;background:#fff;color:#718592}
+@media(max-width:760px){.maps-operation-layout{grid-template-columns:minmax(0,1fr)}.maps-operation-list{order:1}.maps-operation-map{order:2;padding:12px}.maps-operation-map .maps-map-wrap{height:390px}.maps-operation-list{max-height:320px;overflow:auto}.maps-operation-item{padding:11px}}
