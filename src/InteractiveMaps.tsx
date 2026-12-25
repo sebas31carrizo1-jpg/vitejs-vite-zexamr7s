@@ -1,52 +1,32 @@
-import { useEffect, useState } from 'react'
-import { CircleMarker, MapContainer, TileLayer, useMapEvents, Popup } from 'react-leaflet'
+import { useEffect, useMemo, useState } from 'react'
+import { CircleMarker, MapContainer, TileLayer, Popup, useMap } from 'react-leaflet'
 import { supabase } from './lib/supabase'
 import 'leaflet/dist/leaflet.css'
 
-type MapKind = 'operativos' | 'vecinos' | 'casa_por_casa'
-type Point = { id:string; map_type:MapKind; title:string; address:string|null; latitude:number; longitude:number; details:string|null; contact_name:string|null; contact_phone:string|null; status:string; created_at:string }
-const MAPS: {type:MapKind;title:string;description:string;icon:string;fields:string[]}[] = [
- {type:'operativos',title:'Operativos',description:'Ubicaciones de jornadas, fechas, servicios y observaciones.',icon:'🤝',fields:['Nombre del operativo','Dirección o referencia','Fecha y descripción']},
- {type:'vecinos',title:'Vecinos',description:'Domicilios de vecinos que retiran o reciben bolsas de mercadería.',icon:'🏠',fields:['Referencia del vecino','Domicilio','Seguimiento de entrega']},
- {type:'casa_por_casa',title:'Casa por casa',description:'Recorridos, domicilios visitados y relevamiento de información barrial.',icon:'🚶',fields:['Nombre o referencia','Domicilio visitado','Información relevada']}
-]
-function ClickToChoose({onChoose}:{onChoose:(lat:number,lng:number)=>void}) {
- useMapEvents({click(e){onChoose(e.latlng.lat,e.latlng.lng)}})
- return null
+type Operation={id:string;title:string;operation_date:string;address:string|null;locality:string|null}
+type Person={id:string;full_name:string;address:string|null;locality:string|null}
+type Located={lat:number;lng:number;people:Person[];address:string}
+const dateLabel=(v:string)=>{const [y,m,d]=(v||'').slice(0,10).split('-');return y&&m&&d?d+'/'+m+'/'+y.slice(-2):'Sin fecha'}
+const wait=(ms:number)=>new Promise(r=>setTimeout(r,ms))
+async function geocode(address:string,locality:string):Promise<{lat:number;lng:number}|null>{
+ const q=[address,locality,'La Matanza','Buenos Aires','Argentina'].filter(Boolean).join(', ')
+ try{const res=await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&countrycodes=ar&q='+encodeURIComponent(q),{headers:{Accept:'application/json'}});if(!res.ok)return null;const d=await res.json();return d?.[0]?{lat:Number(d[0].lat),lng:Number(d[0].lon)}:null}catch{return null}
 }
+function Fit({items}:{items:Located[]}){const map=useMap();useEffect(()=>{if(items.length)map.fitBounds(items.map(p=>[p.lat,p.lng] as [number,number]),{padding:[25,25],maxZoom:16})},[items,map]);return null}
 export default function InteractiveMaps(){
- const [active,setActive]=useState<MapKind|null>(null)
- const [points,setPoints]=useState<Point[]>([])
+ const [operations,setOperations]=useState<Operation[]>([])
+ const [counts,setCounts]=useState<Record<string,number>>({})
  const [loading,setLoading]=useState(true)
- const [title,setTitle]=useState('')
- const [address,setAddress]=useState('')
- const [details,setDetails]=useState('')
- const [contact,setContact]=useState('')
- const [phone,setPhone]=useState('')
- const [lat,setLat]=useState<number|null>(null)
- const [lng,setLng]=useState<number|null>(null)
- const [saving,setSaving]=useState(false)
+ const [selected,setSelected]=useState<Operation|null>(null)
+ const [people,setPeople]=useState<Person[]>([])
+ const [located,setLocated]=useState<Located[]>([])
+ const [mapping,setMapping]=useState(false)
  const [notice,setNotice]=useState('')
- const load=async()=>{
-  setLoading(true)
-  const {data,error}=await supabase.from('territorial_map_points').select('*').order('created_at',{ascending:false})
-  if(error)setNotice('No se pudieron cargar los puntos: '+error.message)
-  else setPoints((data||[]) as Point[])
-  setLoading(false)
- }
- useEffect(()=>{void load()},[])
- const selected=MAPS.find(m=>m.type===active)
- const visible=points.filter(p=>p.map_type===active)
- const save=async(e:React.FormEvent)=>{
-  e.preventDefault()
-  if(!active||lat===null||lng===null){setNotice('Marcá primero la ubicación tocando el mapa.');return}
-  setSaving(true);setNotice('')
-  const {data,error}=await supabase.from('territorial_map_points').insert({map_type:active,title,address:address||null,latitude:lat,longitude:lng,details:details||null,contact_name:contact||null,contact_phone:phone||null}).select('*').single()
-  if(error)setNotice('No se pudo guardar: '+error.message)
-  else {setPoints(v=>[data as Point,...v]);setTitle('');setAddress('');setDetails('');setContact('');setPhone('');setLat(null);setLng(null);setNotice('Punto guardado correctamente.')}
-  setSaving(false)
- }
+ useEffect(()=>{let live=true;(async()=>{setLoading(true);const {data,error}=await supabase.from('community_operations').select('id,title,operation_date,address,locality').order('operation_date',{ascending:false});if(!live)return;if(error)setNotice('No se pudieron cargar los operativos: '+error.message);const ops=(data||[]) as Operation[];setOperations(ops);if(ops.length){const ids=ops.map(o=>o.id);const {data:att}=await supabase.from('operation_attendances').select('operation_id').in('operation_id',ids);if(live){const c:Record<string,number>={};(att||[]).forEach((r:any)=>c[r.operation_id]=(c[r.operation_id]||0)+1);setCounts(c)}}setLoading(false)})();return()=>{live=false}},[])
+ const groups=useMemo(()=>{const out:Located[]=[];const index=new Map<string,number>();for(const p of located){const key=(p.address+'|'+p.lat.toFixed(5)+'|'+p.lng.toFixed(5)).toLowerCase();const i=index.get(key);if(i===undefined){index.set(key,out.length);out.push({lat:p.lat,lng:p.lng,address:p.address,people:p.people})}else out[i].people.push(...p.people)}return out},[located])
+ const open=async(op:Operation)=>{setSelected(op);setPeople([]);setLocated([]);setNotice('');setMapping(true);const {data,error}=await supabase.from('operation_attendances').select('id,full_name,address,locality').eq('operation_id',op.id).order('full_name',{ascending:true});if(error){setNotice('Error al leer asistentes: '+error.message);setMapping(false);return}const rows=(data||[]) as Person[];setPeople(rows);const cache=new Map<string,{lat:number;lng:number}|null>();const points:Located[]=[];let failed=0;for(const p of rows){const a=(p.address||'').trim(),l=(p.locality||op.locality||'').trim();if(!a){failed++;continue}const key=(a+'|'+l).toLowerCase();let c=cache.get(key);if(c===undefined){c=await geocode(a,l);cache.set(key,c);await wait(1100)}if(c)points.push({lat:c.lat,lng:c.lng,address:a,people:[p]});else failed++}setLocated(points);setMapping(false);setNotice(failed?points.length+' domicilios ubicados; '+failed+' sin coincidencia o sin dirección.':points.length+' domicilios ubicados.')}
  return <div className="interactive-maps">
-  {!active?<><div className="maps-intro"><span className="eyebrow">MAPA TERRITORIAL</span><h3>Elegí qué querés mapear</h3><p>Cada sección tiene su propio mapa y guarda sus puntos por separado.</p></div><div className="maps-cards">{MAPS.map(m=><button className="maps-card" key={m.type} onClick={()=>{setActive(m.type);setNotice('')}}><span className="maps-card-icon">{m.icon}</span><h3>{m.title}</h3><p>{m.description}</p><strong>{points.filter(p=>p.map_type===m.type).length} puntos registrados →</strong></button>)}</div></>:<><button className="maps-back" onClick={()=>{setActive(null);setNotice('')}}>← Volver a los tres mapas</button><div className="maps-detail-head"><span>{selected?.icon}</span><div><span className="eyebrow">MAPA TERRITORIAL</span><h3>{selected?.title}</h3><p>{selected?.description}</p></div></div><div className="maps-map-wrap"><MapContainer center={[-34.77,-58.58]} zoom={12} scrollWheelZoom style={{height:'100%',width:'100%'}}><TileLayer attribution='&copy; OpenStreetMap contributors' url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"/><ClickToChoose onChoose={(a,b)=>{setLat(a);setLng(b)}}/>{visible.map(p=><CircleMarker key={p.id} center={[p.latitude,p.longitude]} radius={9} pathOptions={{color:'#087fae',fillColor:'#12a6c8',fillOpacity:.85}}><Popup><b>{p.title}</b><br/>{p.address}<br/>{p.details}</Popup></CircleMarker>)}{lat!==null&&lng!==null&&<CircleMarker center={[lat,lng]} radius={10} pathOptions={{color:'#d97706',fillColor:'#fbbf24',fillOpacity:.9}}><Popup>Nuevo punto seleccionado</Popup></CircleMarker>}</MapContainer></div><p className="maps-hint">Tocá el mapa para marcar una ubicación. Después completá los datos y guardá.</p><form className="maps-point-form" onSubmit={save}><label>{selected?.fields[0]}<input required value={title} onChange={e=>setTitle(e.target.value)} placeholder="Escribí un nombre o referencia"/></label><label>{selected?.fields[1]}<input value={address} onChange={e=>setAddress(e.target.value)} placeholder="Calle, altura, barrio o referencia"/></label>{active!=='operativos'&&<label>Persona / referencia de contacto<input value={contact} onChange={e=>setContact(e.target.value)} placeholder="Nombre o referencia (opcional)"/></label>}{active==='vecinos'&&<label>Teléfono de contacto (opcional)<input value={phone} onChange={e=>setPhone(e.target.value)} /></label>}<label>{selected?.fields[2]}<textarea value={details} onChange={e=>setDetails(e.target.value)} rows={3} placeholder="Detalle, fecha, necesidades u observaciones"/></label><div className="maps-coordinates">{lat===null?'Ubicación pendiente: tocá el mapa':`Ubicación seleccionada: ${lat.toFixed(5)}, ${lng?.toFixed(5)}`}</div><button className="primary-btn" disabled={saving}>{saving?'Guardando…':'Guardar punto en el mapa'}</button>{notice&&<p className="maps-notice">{notice}</p>}</form><section className="maps-records"><h4>Puntos registrados ({visible.length})</h4>{loading?'Cargando…':visible.length?visible.map(p=><article key={p.id}><b>{p.title}</b><span>{p.address||'Sin dirección'}</span>{p.details&&<p>{p.details}</p>}</article>):<p>Todavía no hay puntos cargados en este mapa.</p>}</section></>}
+  <div className="maps-intro"><span className="eyebrow">MAPA TERRITORIAL</span><h3>Operativos por fecha</h3><p>Elegí un operativo para ver automáticamente las direcciones de sus asistentes en el mapa.</p></div>
+  {!selected?<section className="maps-operation-list"><h4>Listado de operativos</h4>{loading?'Cargando…':operations.length?operations.map(op=><button key={op.id} className="maps-operation-item" onClick={()=>void open(op)}><span>{dateLabel(op.operation_date)}</span><b>{op.title}</b><small>{counts[op.id]||0} personas registradas · {op.locality||op.address||'Ubicación sin informar'}</small></button>):<p>No hay operativos cargados todavía.</p>}</section>:<><button className="maps-back" onClick={()=>{setSelected(null);setPeople([]);setLocated([]);setNotice('')}}>← Volver al listado de operativos</button><div className="maps-detail-head"><span>🤝</span><div><span className="eyebrow">OPERATIVO · {dateLabel(selected.operation_date)}</span><h3>{selected.title}</h3><p>{people.length} personas registradas · {groups.length} direcciones ubicadas</p></div></div><div className="maps-operation-map"><div className="maps-map-wrap"><MapContainer center={[-34.77,-58.58]} zoom={12} scrollWheelZoom style={{height:'100%',width:'100%'}}><TileLayer attribution='&copy; OpenStreetMap contributors' url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"/>{groups.map((g,i)=><CircleMarker key={i} center={[g.lat,g.lng]} radius={9} pathOptions={{color:'#075b83',fillColor:'#079fc4',fillOpacity:.9}}><Popup><b>{g.people.length} persona(s)</b><br/>{g.address}<hr/>{g.people.map(p=><div key={p.id}>{p.full_name}</div>)}</Popup></CircleMarker>)}<Fit items={groups}/></MapContainer></div>{mapping&&<p className="maps-hint">Geolocalizando domicilios… {located.length} ubicados hasta ahora.</p>}{notice&&<p className="maps-notice">{notice}</p>}<section className="maps-people-list"><h4>Listado de asistentes ({people.length})</h4>{people.map(p=><div key={p.id}><b>{p.full_name||'Sin nombre'}</b><span>{p.address||'Sin dirección'}{p.locality?', '+p.locality:''}</span></div>)}</section></div></>}
  </div>
 }
