@@ -192,3 +192,58 @@ body{overflow-x:hidden}
 
 .workbench-section-title{align-items:flex-end}.workbench-intro{margin:8px 0 0;color:#78909d;font-size:14px;line-height:1.5}.workbench-grid{align-items:stretch}.workbench-card{min-height:245px;display:flex;flex-direction:column;align-items:flex-start;text-align:left;padding:20px;gap:0}.workbench-card h3{line-height:1.25;margin:10px 0}.workbench-card p{line-height:1.55;flex:1}.workbench-open{margin-top:18px}.workbench-card-stats{background:linear-gradient(145deg,#f1fbfc,#f6fbf5);border-color:#b8e1e9}.workbench-card-stats .workbench-card-icon{background:#dff4f6}
 @media(max-width:650px){.workbench-grid{grid-template-columns:1fr!important}.workbench-card{min-height:190px}.workbench-section-title{align-items:flex-start;gap:10px}.workbench-card p{margin-bottom:4px}}
+
+
+/* Interfaz compacta y tipo botonera para el panel interno */
+.workbench-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.workbench-card{min-height:0;padding:16px;border-radius:16px;display:grid;grid-template-columns:42px minmax(0,1fr);grid-template-rows:auto auto auto;column-gap:12px;align-items:center}
+.workbench-card-icon{grid-column:1;grid-row:1/4;width:42px;height:42px;font-size:20px;margin:0;border-radius:13px}
+.workbench-card-meta{grid-column:2;grid-row:1;font-size:8px;letter-spacing:.8px}
+.workbench-card h3{grid-column:2;grid-row:2;font-size:14px;margin:4px 0}
+.workbench-card p{grid-column:2;grid-row:3;font-size:11px;line-height:1.4;margin:0}
+.workbench-open{grid-column:2;margin-top:8px;font-size:10px}
+.module-workspace{margin-top:14px}
+.module-hero{padding:17px!important;border-radius:17px!important}
+.module-hero h2{font-size:19px!important}
+.module-hero p{font-size:11px!important;line-height:1.45}
+.merchandise-dashboard{padding:16px;border-radius:17px;margin-bottom:12px}
+.merchandise-form,.merchandise-history{padding:16px;border-radius:17px;margin-top:12px}
+.merchandise-form-heading,.merchandise-section-head{align-items:flex-start;margin-bottom:14px}
+.merchandise-form h3,.merchandise-section-head h3{font-size:17px}
+.merchandise-fields{grid-template-columns:1fr;gap:10px;margin-bottom:12px}
+.merchandise-fields label{font-size:11px}
+.merchandise-fields input{box-sizing:border-box;padding:12px;font-size:14px}
+.merchandise-item-edit{grid-template-columns:minmax(0,1fr) 88px 105px;gap:8px;padding:11px;border-radius:13px}
+.merchandise-item-edit label{font-size:10px;min-width:0}
+.merchandise-item-edit input{box-sizing:border-box;padding:10px 9px;font-size:13px}
+.merchandise-item-edit .danger-btn{grid-column:1/-1;justify-self:end;padding:7px 12px}
+.merchandise-items-editor{gap:9px;margin:14px 0}
+.merchandise-items-editor h4{font-size:14px}
+.merchandise-form>.primary-btn{width:100%;margin-top:10px;padding:13px;border-radius:12px}
+.merchandise-form>.outline-btn{border-radius:11px;padding:11px 14px;font-size:12px}
+.merchandise-create-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:15px 16px;margin:12px 0;background:#fff;border:1px solid #dce9ed;border-radius:16px;box-shadow:0 5px 16px #173c4b07}
+.merchandise-create-bar>div{display:grid;gap:4px;min-width:0}
+.merchandise-create-bar b{font-size:13px;color:#25495d}
+.merchandise-create-bar small{font-size:10px;color:#82939d;line-height:1.35}
+.merchandise-new-button{flex-shrink:0;border:0;border-radius:11px;background:#0799c2;color:#fff;padding:11px 13px;font-size:11px;font-weight:900}
+.merchandise-history{margin-top:12px}
+.merchandise-cards{grid-template-columns:1fr;gap:9px}
+.merchandise-batch-card{padding:14px!important;border-radius:14px!important}
+.merchandise-batch-head{align-items:center;flex-direction:row}
+.merchandise-batch-head h4{font-size:15px;margin:7px 0}
+.merchandise-batch-head .merchandise-entry-actions{width:auto;margin:0}
+.merchandise-entry-actions button{flex:initial;padding:7px 10px;font-size:10px}
+.merchandise-batch-items>div{font-size:12px;padding:9px 1px}
+@media(max-width:650px){
+ .workbench-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px}
+ .workbench-card{padding:12px;grid-template-columns:34px minmax(0,1fr);column-gap:8px;border-radius:13px}
+ .workbench-card-icon{width:34px;height:34px;font-size:17px;border-radius:10px}
+ .workbench-card-meta{font-size:7px;letter-spacing:.45px}
+ .workbench-card h3{font-size:12px;line-height:1.25}
+ .workbench-card p{font-size:10px;line-height:1.35}
+ .workbench-open{font-size:9px}
+ .merchandise-item-edit{grid-template-columns:minmax(0,1fr) 76px 90px;gap:6px;padding:9px}
+ .merchandise-item-edit input{font-size:12px;padding:9px 7px}
+ .merchandise-create-bar{align-items:flex-start}
+ .merchandise-new-button{padding:10px;font-size:10px}
+}
