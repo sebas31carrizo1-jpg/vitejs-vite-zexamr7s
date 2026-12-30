@@ -51,16 +51,15 @@ function GeneralInformationModule({userId}:{userId:string}) {
 
 function TerritoryHub({onOpenModule}:{onOpenModule:(module:string)=>void}) {
  const [section,setSection]=useState<'home'|'food'|'older'|'affiliates'>('home');
- const [goods,setGoods]=useState<any[]>([]),[neighbors,setNeighbors]=useState<any[]>([]),[attendees,setAttendees]=useState<any[]>([]);
+ const [neighbors,setNeighbors]=useState<any[]>([]),[attendees,setAttendees]=useState<any[]>([]);
  const [name,setName]=useState(''),[dni,setDni]=useState(''),[birth,setBirth]=useState(''),[locality,setLocality]=useState(''),[address,setAddress]=useState(''),[phone,setPhone]=useState('');
  const [message,setMessage]=useState(''),[affiliateRows,setAffiliateRows]=useState<any[]>([]),[affiliateLoading,setAffiliateLoading]=useState(false),[affiliateError,setAffiliateError]=useState('');
  const [deliveries,setDeliveries]=useState<any[]>([]),[deliveryNeighbor,setDeliveryNeighbor]=useState(''),[deliveryItem,setDeliveryItem]=useState('Bolsa de alimentos'),[deliveryQty,setDeliveryQty]=useState('1'),[deliveryDate,setDeliveryDate]=useState(new Date().toISOString().slice(0,10)),[deliveryNotes,setDeliveryNotes]=useState(''),[deliveryNotice,setDeliveryNotice]=useState(''),[deliveryBusy,setDeliveryBusy]=useState(false),[deliverySearch,setDeliverySearch]=useState('');
  const loadAffiliates=async()=>{setAffiliateLoading(true);setAffiliateError('');try{const all:any[]=[];for(let from=0;;from+=1000){const {data,error}=await supabase.from('affiliate_directory').select('id,first_name,last_name,dni,gender,birth_date,address,locality,age,padrón,phone').order('last_name').order('first_name').range(from,from+999);if(error)throw error;all.push(...(data||[]));if(!data||data.length<1000)break}setAffiliateRows(all)}catch(e:any){setAffiliateError(e?.message||'Error inesperado')}finally{setAffiliateLoading(false)}};
- const load=async()=>{const {data}=await supabase.from('merchandise_entries').select('*').order('entry_date',{ascending:false});setGoods(data||[])};
  const loadN=async()=>{const {data}=await supabase.from('territorial_neighbors').select('*').order('full_name');setNeighbors(data||[])};
  const loadA=async()=>{const {data}=await supabase.from('operation_attendances').select('id,full_name,dni,birth_date,locality,address,phone');setAttendees(data||[])};
  const loadDeliveries=async()=>{const {data,error}=await supabase.from('food_deliveries').select('id,neighbor_id,delivery_date,item_name,quantity,notes,territorial_neighbors(full_name,dni)').order('delivery_date',{ascending:false});if(error)setDeliveryNotice('No se pudieron cargar las entregas: '+error.message);else setDeliveries(data||[])};
- useEffect(()=>{load();loadN();loadA();loadDeliveries()},[]);
+ useEffect(()=>{loadN();loadA();loadDeliveries()},[]);
  useEffect(()=>{if(section==='affiliates')loadAffiliates()},[section]);
  const age=(v:string)=>{if(!v)return null;const d=new Date(v+'T12:00:00'),now=new Date();let n=now.getFullYear()-d.getFullYear();if(now.getMonth()<d.getMonth()||(now.getMonth()===d.getMonth()&&now.getDate()<d.getDate()))n--;return n};
  const combined=new Map<string,any>();[...attendees,...neighbors].forEach((n:any,i:number)=>{const key=String(n.dni||'').replace(/\\D/g,'')||String(n.full_name||'').toLowerCase()+'-'+i;const prev=combined.get(key)||{};combined.set(key,{...prev,...n})});
