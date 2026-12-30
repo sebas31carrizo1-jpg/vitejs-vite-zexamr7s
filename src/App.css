@@ -247,3 +247,37 @@ body{overflow-x:hidden}
  .merchandise-create-bar{align-items:flex-start}
  .merchandise-new-button{padding:10px;font-size:10px}
 }
+
+
+/* Vecinos: listado con jerarquia clara, ancho completo y acciones separadas */
+.territory-neighbor-list{display:grid;gap:16px;min-width:0;width:100%}
+.neighbor-list-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:2px}
+.neighbor-list-heading>div{display:grid;gap:5px;min-width:0}
+.neighbor-list-heading h4{margin:0;font-size:18px;line-height:1.25;color:#24495d}
+.neighbor-list-heading p{margin:0;font-size:12px;color:#7a8d98}
+.neighbor-count{display:inline-flex;align-items:center;justify-content:center;min-width:34px;height:28px;padding:0 9px;border-radius:999px;background:#eaf7fa;border:1px solid #d3edf2;color:#087fa6;font-size:12px;font-weight:800}
+.neighbor-tools{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:11px!important;width:100%;margin:0 0 2px!important;align-items:stretch!important}
+.neighbor-search{display:block;width:100%!important;min-width:0!important;box-sizing:border-box;padding:14px 15px!important;border:1px solid #dce7ed!important;border-radius:12px!important;background:#fbfdfe!important;font-size:14px!important}
+.neighbor-filter{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:7px!important;width:100%!important;color:#536b7a;font-size:11px;font-weight:800}
+.neighbor-filter select{display:block;width:100%!important;min-width:0!important;box-sizing:border-box;padding:13px 14px!important;border:1px solid #dce7ed!important;border-radius:12px!important;background:#fff!important;color:#294b5e;font-size:13px!important}
+.neighbor-cards{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:12px!important;width:100%;min-width:0}
+.neighbor-card{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:14px!important;align-items:start!important;width:100%;box-sizing:border-box;padding:17px!important;border:1px solid #e0e9ee!important;border-radius:15px!important;background:#fff!important;box-shadow:0 5px 16px #183c4b08}
+.neighbor-card-info{display:grid;gap:8px;min-width:0}
+.neighbor-card-title{display:flex;align-items:center;justify-content:flex-start;flex-wrap:wrap;gap:8px 10px;min-width:0}
+.neighbor-card-title>b{font-size:15px;line-height:1.35;color:#24495d;overflow-wrap:anywhere}
+.neighbor-retired-badge{display:inline-flex;align-items:center;border-radius:999px;padding:5px 9px;background:#eaf7f1;color:#267653;font-size:10px;font-weight:800;white-space:nowrap}
+.neighbor-card-info>p{margin:0;font-size:12px;line-height:1.6;color:#627987;overflow-wrap:anywhere}
+.neighbor-card-info>small{font-size:11px;line-height:1.5;color:#81919a;overflow-wrap:anywhere}
+.neighbor-actions{display:flex!important;align-items:center;justify-content:flex-start;gap:10px!important;width:100%;padding-top:12px;border-top:1px solid #edf2f4}
+.neighbor-actions button{flex:1;min-width:0;min-height:42px;padding:10px 14px!important;border-radius:10px!important;font-size:12px!important;font-weight:800!important}
+@media(min-width:701px){
+ .neighbor-card{grid-template-columns:minmax(0,1fr) auto!important;align-items:center!important}
+ .neighbor-actions{width:auto;min-width:190px;padding:0 0 0 14px;border-top:0;border-left:1px solid #edf2f4}
+ .neighbor-actions button{flex:initial;min-width:82px}
+}
+@media(max-width:700px){
+ .territory-neighbor-list{gap:14px}
+ .neighbor-list-heading h4{font-size:17px}
+ .neighbor-card{padding:15px!important;gap:12px!important}
+ .neighbor-actions{gap:9px!important}
+}
